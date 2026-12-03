@@ -16,7 +16,7 @@ alias make_and_rebuild="rm -rf build && mkdir build && cd build && cmake .. && m
 alias rmr="cd .. && rm -R"
 alias rmr_build="cd .. && rm -rf build && mkdir -p build && cd build && cmake .. && make -j20"
 alias rebuild_cpp="cd .. && rm -rf build && mkdir build && cd build && cmake .. && make -j$(nproc) && cd .."
-alias noita="$HOME/.local/bin/noita"
+alias noita='steam -applaunch 881100'
 alias terraria="$HOME/.local/bin/terraria"
 alias zomboid="$HOME/.local/bin/zomboid"
 alias fr="flutter run"
@@ -89,8 +89,8 @@ alias ghs="command gs"
 alias cd_auto_apply="cd /home/pactivisme/Documents/Dev/Perso/auto_apply/auto_apply/"
 alias cd_streammake="cd /home/pactivisme/Documents/Dev/Perso/StreamMake"
 alias cd_vtcbuilder="/home/pactivisme/Documents/Dev/Perso/VTCBuilder"
-# DESC: Looking for firle in directory
-alias lsgrep="ls | grep $1"
+# DESC: Cherche un nom dans le dossier courant. $1 ne doit pas être lu au chargement.
+lsgrep() { ls | grep -- "$@"; }
 
 # PortProton (version native)
 alias portproton='bash $HOME/.local/share/PortProton/data_from_portwine/scripts/start.sh'
@@ -528,3 +528,17 @@ alias cd_shadowbroker="cd /home/pactivisme/Documents/Cyber/Shadowbroker"
 alias cd_zone_forge="cd /home/pactivisme/Documents/Dev/Perso/ZoneForge"
 alias cd_yt_music="cd /home/pactivisme/Documents/Dev/Perso/YTMusic/"
 alias cd_hubera="cd /home/pactivisme/Documents/Dev/Perso/HuberaCloud"
+# Ollama / carte graphique : help launch_cline, help unload_cline, help status_cline
+source "$HOME/dotfiles/zsh/functions/commands/launch_cline.zsh"
+source "$HOME/dotfiles/zsh/functions/commands/unload_cline.zsh"
+source "$HOME/dotfiles/zsh/functions/commands/status_cline.zsh"
+
+# Un * dans le dossier courant lance le premier fichier. S'il n'est pas
+# exécutable, on l'ignore : ce n'est pas une commande.
+command_not_found_handler() {
+  if [[ -f "$1" && ! -x "$1" ]]; then
+    return 0
+  fi
+  print -u2 -- "zsh: command not found: $1"
+  return 127
+}

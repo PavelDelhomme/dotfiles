@@ -42,7 +42,14 @@ npx()  { lazynvm; npx  "$@"; }
 # CONFIGURATION OH MY ZSH
 # =============================================================================
 export ZSH="$HOME/.oh-my-zsh"
-ZSH_THEME="powerlevel10k/powerlevel10k"
+# Cline pose CLINE_ACTIVE=true. Powerlevel10k (deux lignes, instant prompt)
+# envoie un Ctrl+C au milieu de la commande : code 130, pastille INT.
+# Le terminal habituel et celui de VS Code gardent le prompt complet.
+if [[ -n ${CLINE_ACTIVE:-} ]]; then
+	ZSH_THEME=""
+else
+	ZSH_THEME="powerlevel10k/powerlevel10k"
+fi
 
 # Plugins Oh My Zsh
 plugins=(
@@ -478,22 +485,22 @@ fi
 # IMPORTANT: Le prompt Manjaro charge /usr/share/zsh/p10k.zsh qui a
 # POWERLEVEL9K_VCS_DISABLED_WORKDIR_PATTERN='~' (exclut le home)
 # Notre config écrase cela avec POWERLEVEL9K_VCS_DISABLED_WORKDIR_PATTERN=''
-if [[ -f "$HOME/.p10k.zsh" ]]; then
-    source "$HOME/.p10k.zsh" 2>/dev/null || true
-    # Forcer le rechargement de P10k pour appliquer notre config
-    # et s'assurer que gitstatus est initialisé
-    if (( $+functions[p10k] )); then
-        p10k reload 2>/dev/null || true
-        # Attendre un peu pour que gitstatus se connecte
-        sleep 0.1
-    fi
-elif [[ -f "$DOTFILES_PATH/.p10k.zsh" ]]; then
-    source "$DOTFILES_PATH/.p10k.zsh" 2>/dev/null || true
-    # Forcer le rechargement de P10k pour appliquer notre config
-    if (( $+functions[p10k] )); then
-        p10k reload 2>/dev/null || true
-        # Attendre un peu pour que gitstatus se connecte
-        sleep 0.1
-    fi
+if [[ -n ${CLINE_ACTIVE:-} ]]; then
+	PS1='%# '
+	unset RPROMPT
+else
+	if [[ -f "$HOME/.p10k.zsh" ]]; then
+		source "$HOME/.p10k.zsh" 2>/dev/null || true
+		if (( $+functions[p10k] )); then
+			p10k reload 2>/dev/null || true
+			sleep 0.1
+		fi
+	elif [[ -f "$DOTFILES_PATH/.p10k.zsh" ]]; then
+		source "$DOTFILES_PATH/.p10k.zsh" 2>/dev/null || true
+		if (( $+functions[p10k] )); then
+			p10k reload 2>/dev/null || true
+			sleep 0.1
+		fi
+	fi
 fi
 
